@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	
+	<flow name="mulesalesforceintegration_projFlow" doc:id="d2422269-5844-4b25-acbc-520bee02b51e" >
+		<http:listener doc:name="Listener" doc:id="239a49bb-ce3f-4a28-bd73-6cbf37a122de" config-ref="HTTP_Listener_config" path="create"/>
+		<logger level="INFO" doc:name="Logger" doc:id="7208549c-06d9-4be7-b17d-d691d5c2cfb7" message="Create Flow Started"/>
+		<salesforce:query doc:name="Query" doc:id="11b23c06-27a4-4b92-9173-3b7a1203f253" config-ref="Salesforce_Config_oauth">
+			<salesforce:salesforce-query ><![CDATA[select Name,Emp_email__c,Emp_phone__c,Emp_skills__c from Emp__c limit 10]]></salesforce:salesforce-query>
+		</salesforce:query>
+		<ee:transform doc:name="Transform Message" doc:id="6dc00f1c-20c7-45ec-97c8-c75b02dc660a" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="09876165-79d2-490d-ad30-0d4632465143" message="Create Flow Ended"/>
+	</flow>
+</mule>

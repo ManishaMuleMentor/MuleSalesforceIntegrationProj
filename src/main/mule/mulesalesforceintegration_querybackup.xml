@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	
+	<flow name="mulesalesforceintegration_query2Flow" doc:id="d2422269-5844-4b25-acbc-520bee02b51e" >
+		<http:listener doc:name="Listener query" doc:id="239a49bb-ce3f-4a28-bd73-6cbf37a122de" config-ref="HTTP_Listener_config" path="query"/>
+		<logger level="INFO" doc:name="Start Log" doc:id="7208549c-06d9-4be7-b17d-d691d5c2cfb7" message="Query Flow Started"/>
+		<set-variable value="#[attributes.queryParams.empEmail]" doc:name="Set Variable" doc:id="05dca47c-de8f-4bc0-aee0-d874fe2c76c0" variableName="empemail"/>
+		<choice doc:name="Choice" doc:id="4ab5cf09-d975-4f47-a172-61ae4f1b4ea8" >
+			<when expression="#[vars.empemail !='']">
+				<salesforce:query doc:name="Query Records" doc:id="bbcec7d6-6f8c-4a1c-b79f-626c9b39f4b3" config-ref="Salesforce_Config_oauth">
+			<salesforce:salesforce-query><![CDATA[SELECT Emp_Phone__c, Emp_Email__c, Emp_skills__c, Id, Name, LastModifiedDate, LastModifiedById FROM Emp_Profile__c where Emp_Email__c=:empEmail]]></salesforce:salesforce-query>
+					<salesforce:parameters ><![CDATA[#[output application/java
+---
+{
+	empEmail : vars.empemail
+}]]]></salesforce:parameters>
+		</salesforce:query>
+			</when>
+			<otherwise >
+				<salesforce:query-all doc:name="Query all" doc:id="3869a3b2-b225-4041-bc2f-968c7c113b21" config-ref="Salesforce_Config_oauth">
+					<salesforce:salesforce-query ><![CDATA[SELECT Emp_Phone__c, Emp_Email__c, Emp_skills__c, Id, Name, LastModifiedDate, LastModifiedById FROM Emp_Profile__c]]></salesforce:salesforce-query>
+				</salesforce:query-all>
+			</otherwise>
+		</choice>
+		<ee:transform doc:name="Transform Message" doc:id="62352db9-9d32-4cdd-b7c0-730aa0dc9f57" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="09876165-79d2-490d-ad30-0d4632465143" message="Query Flow Ended"/>
+	</flow>
+</mule>

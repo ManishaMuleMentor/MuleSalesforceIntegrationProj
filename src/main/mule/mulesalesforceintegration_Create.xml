@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	
+	<flow name="mulesalesforceintegration_createFlow" doc:id="d2422269-5844-4b25-acbc-520bee02b51e" >
+		<http:listener doc:name="Listener create" doc:id="239a49bb-ce3f-4a28-bd73-6cbf37a122de" config-ref="HTTP_Listener_config" path="Create"/>
+		<logger level="INFO" doc:name="Start Log" doc:id="7208549c-06d9-4be7-b17d-d691d5c2cfb7" message="Create Flow Started"/>
+		<ee:transform doc:name="Transform Message" doc:id="6dc00f1c-20c7-45ec-97c8-c75b02dc660a">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload map(item,index) -> {
+	Name:item.empName,
+	Emp_email__c:item.empEmail,
+	Emp_phone__c:item.empPhone,
+	Emp_skills__c:item.empSkills
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<salesforce:create doc:name="Create" doc:id="1d79be72-0a75-40a8-bcbb-322ebb8f3ade" config-ref="Salesforce_Config_oauth" type="Emp_Profile__c"/>
+		<ee:transform doc:name="Transform Message" doc:id="62352db9-9d32-4cdd-b7c0-730aa0dc9f57" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="09876165-79d2-490d-ad30-0d4632465143" message="Create Flow Ended"/>
+	</flow>
+</mule>
